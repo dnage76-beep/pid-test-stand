@@ -27,6 +27,8 @@ https://drive.google.com/drive/folders/1Mku-Wo3mMRabYpIR_g0q4Gb9Q3rjkxEA
 
 ## Team Drive folder
 
+Tested code is also copied to Drive "Code": https://drive.google.com/drive/folders/1M7-UoCjRUQMudIcgJW2KuWnueBcg86gd
+
 https://drive.google.com/drive/folders/1-04ZewLO69H1bG0jkMlBtNHujXGfzm-i (CAD, Test Data and Videos, Reports and Meetings)
 
 ## Our copy of the advisor files

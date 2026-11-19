@@ -63,7 +63,7 @@ Bring-up order: upload sketch with battery unplugged -> slider held or tethered 
 Unplug the battery first whenever touching wiring.
 
 ## Status
-- [ ] Ultrasonic reads steady distance (`firmware/slider_ultrasonic_test`)
+- [x] Ultrasonic reads steady distance (passed 2026-11-19) (`firmware/slider_ultrasonic_test`)
 - [ ] ESC armed and fan spins from Arduino
 - [ ] Hover throttle found
 - [ ] PID closed loop
