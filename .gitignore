@@ -1,0 +1,5 @@
+*.bak
+*.lck
+OldVersions/
+.DS_Store
+build/
