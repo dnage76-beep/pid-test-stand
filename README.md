@@ -25,6 +25,10 @@ https://drive.google.com/drive/folders/1Mku-Wo3mMRabYpIR_g0q4Gb9Q3rjkxEA
 - Code: `arduino_code/` folder
 - CAD is Autodesk Inventor (.ipt/.iam); .obj files are print/view exports.
 
+## Team Drive folder
+
+https://drive.google.com/drive/folders/1-04ZewLO69H1bG0jkMlBtNHujXGfzm-i (CAD, Test Data and Videos, Reports and Meetings)
+
 ## Layout
 
 - `firmware/` Arduino / flight-controller code
