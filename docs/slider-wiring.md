@@ -12,6 +12,19 @@
 
 Sensor points at the slider (or at the floor/base from the slider), clear line of sight, no rail or wires in the beam. Valid range about 2 to 400 cm; under ~3 cm reads are unreliable.
 
+## BMI160 IMU (optional on slider; not the ESC)
+
+6-axis accel/gyro, I2C. Height control uses the ultrasonic; BMI160 only helps for vertical acceleration/velocity later.
+
+| BMI160 | Arduino Uno |
+|---|---|
+| VIN / VCC | 3.3V |
+| GND | GND |
+| SCL | A5 |
+| SDA | A4 |
+| SAO / SDO | GND (I2C address 0x68) |
+| CS | 3.3V (forces I2C mode) |
+
 ## Power path
 
 Battery (2S 7.4 V LiPo per advisor CAD) -> ESC power leads (red +, black -). XT60/Deans connector; check polarity.
