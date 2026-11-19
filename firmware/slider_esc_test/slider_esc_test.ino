@@ -1,19 +1,19 @@
 #include <Servo.h>
 
 Servo esc;
-int throttle = 1000;               // 1000 = stopped
+int throttle = 1000;              
 
 void setup() {
   Serial.begin(9600);
   Serial.setTimeout(20);
-  pinMode(7, OUTPUT);              // ultrasonic TRIG
-  pinMode(8, INPUT);               // ultrasonic ECHO
-  esc.attach(9);                   // ESC signal
+  pinMode(7, OUTPUT);              
+  pinMode(8, INPUT);               
+  esc.attach(9);                   
   esc.writeMicroseconds(throttle);
 }
 
 void loop() {
-  int t = Serial.parseInt();       // type a throttle 1000-1600 (1000 = stop)
+  int t = Serial.parseInt();       
   if (t >= 1000 && t <= 1600) throttle = t;
   esc.writeMicroseconds(throttle);
 
