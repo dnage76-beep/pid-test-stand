@@ -1,5 +1,4 @@
-// Motor test: type a throttle (1000-1600) in Serial Monitor at 9600 baud. 0 = stop.
-// ESC signal->D9, ESC black/brown->GND, ESC thin red wire not connected.
+
 
 #include <Servo.h>
 
