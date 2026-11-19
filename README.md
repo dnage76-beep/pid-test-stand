@@ -47,6 +47,7 @@ No slider (translational) code exists in the advisor folder.
 ## Layout
 
 - `firmware/` Arduino / flight-controller code
+- `tools/throttle_gui.py` ESC throttle window with live plot (`python tools/throttle_gui.py`, close the Arduino IDE Serial Monitor first)
 - `cad/` our modified parts (large binaries stay on Drive)
 - `data/` test logs
 - `docs/` reports, meeting notes

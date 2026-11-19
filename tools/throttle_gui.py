@@ -19,7 +19,7 @@ class App:
 
         big = ("Segoe UI", 28, "bold")
         self.val = tk.Label(root, text="1000 us", font=big); self.val.pack(pady=(10, 0))
-        self.pct = tk.Label(root, text="0 %  |  connecting...", font=("Segoe UI", 11)); self.pct.pack()
+        self.pct = tk.Label(root, text="0 % of full throttle", font=("Segoe UI", 11)); self.pct.pack()
 
         self.scale = tk.Scale(root, from_=MIN_US, to=MAX_US, orient="horizontal", length=520,
                               resolution=5, showvalue=False, command=lambda v: self.send(int(float(v))))
@@ -38,8 +38,7 @@ class App:
 
         # live plot: commanded throttle (line) and board-confirmed values (dots), last 30 s
         self.W, self.H, self.SPAN = 520, 180, 30.0
-        self.plot = tk.Canvas(root, width=self.W, height=self.H, bg="white", highlightthickness=1,
-                              highlightbackground="#bbb")
+        self.plot = tk.Canvas(root, width=self.W, height=self.H, bg="white", highlightthickness=0)
         self.plot.pack(padx=12, pady=(0, 8))
         self.t0 = time.time()
         self.hist = []        # (t, commanded us), sampled every 100 ms
@@ -99,42 +98,37 @@ class App:
             if kind == "board":
                 self.last_echo = time.time()
                 if text.isdigit(): self.conf.append((time.time() - self.t0, int(text)))
-                text = ("board ready - plug in battery, wait for beeps" if "Plug in battery" in text
-                        else f"board confirmed {text} us")
+                text = f"board confirmed {text} us"
             self.add(text, kind)
         self.root.after(50, self.poll)
 
     def sample(self):
         now = time.time() - self.t0
-        self.hist.append((now, self.sent))
+        self.shown = getattr(self, "shown", self.sent)
+        self.shown += (self.sent - self.shown) * 0.35
+        self.hist.append((now, self.shown))
         cut = now - self.SPAN
         self.hist = [h for h in self.hist if h[0] >= cut]
         self.conf = [c for c in self.conf if c[0] >= cut]
         self.draw(now)
-        self.root.after(100, self.sample)
+        self.root.after(50, self.sample)
 
     def draw(self, now):
         c, W, H = self.plot, self.W, self.H
-        L, R, T, B = 44, W - 8, 8, H - 20                       # plot margins
+        L, R, T, B = 40, W - 8, 10, H - 10
         x = lambda t: L + (t - (now - self.SPAN)) / self.SPAN * (R - L)
         y = lambda us: B - (us - MIN_US) / (MAX_US - MIN_US) * (B - T)
         c.delete("all")
-        for us in range(MIN_US, MAX_US + 1, 100):
-            c.create_line(L, y(us), R, y(us), fill="#eee")
-            c.create_text(L - 4, y(us), text=str(us), anchor="e", font=("Segoe UI", 8), fill="#666")
-        for s_ago in (0, 10, 20, 30):
-            c.create_text(x(now - s_ago), B + 10, text=f"-{s_ago}s" if s_ago else "now",
-                          font=("Segoe UI", 8), fill="#666")
-        c.create_rectangle(L, T, R, B, outline="#ccc")
+        for us in range(MIN_US, MAX_US + 1, 100):               # guide lines + numbers only
+            c.create_line(L, y(us), R, y(us), fill="#f0f0f0")
+            c.create_text(L - 6, y(us), text=str(us), anchor="e", font=("Segoe UI", 8), fill="#888")
         pts = []
-        for i, (t, us) in enumerate(self.hist):                 # step line
-            if i: pts += [x(t), y(self.hist[i - 1][1])]
+        for t, us in self.hist:
             pts += [x(t), y(us)]
-        if len(pts) >= 4: c.create_line(*pts, fill="#1565c0", width=2)
-        for t, us in self.conf:
-            c.create_oval(x(t) - 3, y(us) - 3, x(t) + 3, y(us) + 3, fill="#2e7d32", outline="")
-        c.create_text(R - 4, T + 8, anchor="e", font=("Segoe UI", 8),
-                      text="blue = commanded   green = board confirmed", fill="#444")
+        if len(pts) >= 4:
+            c.create_polygon(pts[0], B, *pts, pts[-2], B, fill="#e3edf9", outline="", smooth=True)
+            c.create_line(*pts, fill="#1565c0", width=2.5, smooth=True, splinesteps=4,
+                          capstyle="round", joinstyle="round")
 
     def close(self):
         if self.ser:
