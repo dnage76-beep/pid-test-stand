@@ -29,6 +29,19 @@ https://drive.google.com/drive/folders/1Mku-Wo3mMRabYpIR_g0q4Gb9Q3rjkxEA
 
 https://drive.google.com/drive/folders/1-04ZewLO69H1bG0jkMlBtNHujXGfzm-i (CAD, Test Data and Videos, Reports and Meetings)
 
+## Our copy of the advisor files
+
+Drive: PID Test Stand Project / Advisor Files (copy of PD_Balance)
+https://drive.google.com/drive/folders/1x76WGZrJjX35_PgCv4Efn-hgDuuaHrRX
+
+- 1 Inventor CAD (keep together): every .ipt/.iam, flat, plus the `2S 7.4V Li-PO Battery/` and `arduino uno/` component folders the assemblies reference. Download the whole folder before opening an assembly in Inventor.
+- 2 Print and Export Files: OBJ/MTL/STL/STP exports.
+- 3 Code and Simulation: `BalanceSim.m`, `arduino_gyro/` (MPU6050 readout only, no PID).
+- 4 Vendor Component Models: battery, Arduino Uno, 10k pot and breadboard STEP models.
+- Not copied: `OldVersions/` (Inventor backups), OBJ texture JPGs, extra GrabCAD renders and zips.
+
+No slider (translational) code exists in the advisor folder.
+
 ## Layout
 
 - `firmware/` Arduino / flight-controller code
