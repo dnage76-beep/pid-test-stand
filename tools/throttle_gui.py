@@ -122,15 +122,13 @@ class App:
         while not self.q.empty():
             kind, text = self.q.get()
             if kind == "board":
-                if text.startswith("d "):
-                    try: cm = float(text[2:])
+                if "height_cm:" in text:                         # "throttle_pct:N height_cm:X"
+                    try: cm = float(text.split("height_cm:")[1])
                     except ValueError: continue
                     if cm > 0:                                   # 0 = no echo
                         self.height = cm; self.hhist.append((now, cm))
                         self.hlab.config(text=f"{cm:.1f} cm")
                     continue
-                if text.isdigit() and int(text) == self.target:   # quiet during ramps
-                    self.add(f"board at {text} us", "board")
                 continue
             self.add(text, kind)
 
