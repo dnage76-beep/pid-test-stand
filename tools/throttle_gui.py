@@ -1,6 +1,6 @@
 """ESC throttle control window for firmware/slider_esc_test.
 Run:  python tools/throttle_gui.py [COM3]
-Keys: Up/Down = +/-10 us, Right/Left = +/-50 us, SPACE or Esc = STOP.
+Keys: SPACE = start/stop toggle, Esc = STOP, Up/Down = +/-10 us, Right/Left = +/-50 us.
 Close the Arduino IDE Serial Monitor first (only one program can use the port)."""
 import sys, time, threading, queue, tkinter as tk
 import serial
@@ -22,7 +22,7 @@ class App:
         self.pct = tk.Label(root, text="0 %  |  connecting...", font=("Segoe UI", 11)); self.pct.pack()
 
         self.scale = tk.Scale(root, from_=MIN_US, to=MAX_US, orient="horizontal", length=520,
-                              resolution=5, showvalue=False, command=lambda v: self.send(int(float(v))))
+                              resolution=5, showvalue=False, command=lambda v: self.set(int(float(v))))
         self.scale.pack(padx=12, pady=8)
 
         row = tk.Frame(root); row.pack()
@@ -33,13 +33,15 @@ class App:
         for v in (1100, 1150, 1200, 1300):
             tk.Button(row2, text=str(v), width=6, command=lambda v=v: self.set(v)).pack(side="left", padx=3)
 
-        tk.Button(root, text="STOP  (space)", bg="#c62828", fg="white", activebackground="#8e0000",
-                  font=("Segoe UI", 20, "bold"), height=2, command=self.stop).pack(fill="x", padx=12, pady=8)
+        self.btn = tk.Button(root, font=("Segoe UI", 20, "bold"), height=2, fg="white", command=self.toggle)
+        self.btn.pack(fill="x", padx=12, pady=8)
 
         self.log = tk.Text(root, height=8, width=60, font=("Consolas", 10), state="disabled")
         self.log.pack(padx=12, pady=(0, 10))
 
-        for k in ("<space>", "<Escape>"): root.bind(k, lambda e: self.stop())
+        root.bind("<space>", lambda e: self.toggle()); root.bind("<Escape>", lambda e: self.stop())
+        self.running = False
+        self.show_state(); root.after(300, lambda: self.set(1100))   # default target after slider settles
         root.bind("<Up>", lambda e: self.nudge(10)); root.bind("<Down>", lambda e: self.nudge(-10))
         root.bind("<Right>", lambda e: self.nudge(50)); root.bind("<Left>", lambda e: self.nudge(-50))
         root.protocol("WM_DELETE_WINDOW", self.close)
@@ -61,20 +63,38 @@ class App:
                 self.q.put(("err", f"serial lost: {e}")); return
             if line: self.q.put(("board", line))
 
-    def send(self, us):
-        us = max(MIN_US, min(MAX_US, us))
-        self.sent = us
-        self.val.config(text=f"{us} us")
-        self.pct.config(text=f"{(us - MIN_US) * 100 // (2000 - MIN_US)} % of full throttle")
-        if self.scale.get() != us: self.scale.set(us)
+    def write(self, us):
         if self.ser:
             try: self.ser.write(f"{us}\n".encode())
             except Exception as e: self.q.put(("err", str(e)))
 
-    def set(self, us): self.send(us)
-    def nudge(self, d): self.send(self.sent + d)
+    def send(self, us):
+        """Set the target throttle; only reaches the motor while running."""
+        us = max(MIN_US, min(MAX_US, us))
+        self.sent = us
+        self.val.config(text=f"{us} us")
+        self.pct.config(text=f"target {(us - MIN_US) * 100 // (2000 - MIN_US)} % of full throttle")
+        if self.scale.get() != us: self.scale.set(us)
+        if getattr(self, "running", False): self.write(us)
+
+    def show_state(self):
+        if not hasattr(self, "btn"): return
+        if self.running:
+            self.btn.config(text="STOP  (space)", bg="#c62828", activebackground="#8e0000")
+        else:
+            self.btn.config(text=f"START at {self.sent} us  (space)", bg="#2e7d32", activebackground="#1b5e20")
+
+    def toggle(self):
+        if self.running: self.stop()
+        else:
+            self.running = True; self.write(self.sent)
+            self.add(f"START at {self.sent} us", "info"); self.show_state()
+
+    def set(self, us): self.send(us); self.show_state()
+    def nudge(self, d): self.send(self.sent + d); self.show_state()
     def stop(self):
-        self.send(MIN_US); self.add("STOP sent", "info")
+        self.running = False; self.write(MIN_US)
+        self.add("STOP sent (1000 us)", "info"); self.show_state()
 
     # --- ui ---
     def add(self, text, kind):
