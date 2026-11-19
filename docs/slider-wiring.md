@@ -40,6 +40,19 @@ Sensor points at the slider (or at the floor/base from the slider), clear line o
 | SAO / SDO | unconnected (code auto-detects 0x68/0x69) |
 | CS | unconnected (I2C is the default) |
 
+## ESC: Hobbywing Skywalker
+
+| Skywalker wire | Goes to |
+|---|---|
+| 3 motor-side wires | EDF motor's 3 wires, any order (swap two to reverse) |
+| Thick red | Battery + |
+| Thick black | Battery - |
+| Thin plug white/yellow (signal) | Arduino D9 |
+| Thin plug black/brown | Arduino GND |
+| Thin plug red (BEC 5 V) | taped off while Arduino is on USB |
+
+Arms at minimum throttle (1000 us): rising beeps, then a confirmation beep. If it beeps continuously, it is not seeing low throttle; recalibrate range (power up at 2000 us, wait for beeps, drop to 1000 us).
+
 ## Power path
 
 Battery (2S 7.4 V LiPo per advisor CAD) -> ESC power leads (red +, black -). XT60/Deans connector; check polarity.
