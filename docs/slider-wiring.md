@@ -1,5 +1,20 @@
 # Slider stand wiring (Arduino Uno)
 
+Full rig test sketch: `firmware/slider_all_sensors_test` (ultrasonic + BMI160 + ESC).
+
+| Arduino pin | Connects to |
+|---|---|
+| 5V | HC-SR04 VCC |
+| 3.3V | BMI160 VIN, BMI160 CS |
+| GND | HC-SR04 GND, BMI160 GND, BMI160 SAO, ESC signal ground |
+| D7 | HC-SR04 TRIG |
+| D8 | HC-SR04 ECHO |
+| D9 | ESC signal |
+| A4 | BMI160 SDA |
+| A5 | BMI160 SCL |
+| (none) | ESC red BEC wire, taped off |
+
+
 | From | To | Notes |
 |---|---|---|
 | HC-SR04 VCC | 5V | |
