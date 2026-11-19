@@ -3,7 +3,7 @@
 //
 // PIN MAP (Arduino Uno)
 //   HC-SR04  VCC->5V   GND->GND   TRIG->D7   ECHO->D8
-//   BMI160   VIN->3.3V GND->GND   SCL->A5    SDA->A4   SAO->GND   CS->3.3V
+//   BMI160   VIN->3.3V GND->GND   SCL->A5    SDA->A4   (CS and SAO can stay unconnected)
 //   ESC      signal->D9  ground->GND  red BEC->unconnected (Arduino on USB)
 //   ESC      3 motor wires->EDF motor, thick red/black->2S LiPo
 //
@@ -16,7 +16,7 @@
 
 const int TRIG_PIN = 7, ECHO_PIN = 8, ESC_PIN = 9;
 const int MIN_US = 1000, MAX_US = 1600;   // safety cap while testing
-const uint8_t BMI = 0x68;                 // SAO tied to GND
+uint8_t BMI = 0x68;                       // 0x68 if SAO->GND, 0x69 if SAO high; auto-detected
 
 Servo esc;
 int throttle = MIN_US;
@@ -32,7 +32,8 @@ uint8_t bmiRead8(uint8_t reg) {
 }
 
 bool bmiInit() {
-  if (bmiRead8(0x00) != 0xD1) return false; // chip ID
+  BMI = 0x68;
+  if (bmiRead8(0x00) != 0xD1) { BMI = 0x69; if (bmiRead8(0x00) != 0xD1) return false; } // chip ID
   bmiWrite(0x7E, 0x11); delay(5);           // accel normal mode (+-2 g)
   bmiWrite(0x7E, 0x15); delay(80);          // gyro normal mode (+-2000 dps)
   return true;
@@ -63,7 +64,7 @@ void setup() {
   esc.writeMicroseconds(MIN_US);
   Wire.begin();
   imuOk = bmiInit();
-  Serial.println(imuOk ? "BMI160 found" : "BMI160 NOT found: check SDA/SCL/SAO/CS/3.3V");
+  Serial.println(imuOk ? "BMI160 found" : "BMI160 NOT found: check SDA->A4, SCL->A5, VIN->3.3V, GND");
   Serial.println("Plug in battery, wait for ESC beeps, then type a throttle.");
   Serial.println("ms,throttle_us,height_cm,accZ_g,gyroX_dps,gyroY_dps,gyroZ_dps");
 }

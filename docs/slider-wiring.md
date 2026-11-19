@@ -5,8 +5,8 @@ Full rig test sketch: `firmware/slider_all_sensors_test` (ultrasonic + BMI160 + 
 | Arduino pin | Connects to |
 |---|---|
 | 5V | HC-SR04 VCC |
-| 3.3V | BMI160 VIN, BMI160 CS |
-| GND | HC-SR04 GND, BMI160 GND, BMI160 SAO, ESC signal ground |
+| 3.3V | BMI160 VIN (CS left unconnected: module defaults to I2C) |
+| GND (Uno has 3 pins) | HC-SR04 GND, BMI160 GND, ESC signal ground (SAO left unconnected; code tries 0x68 and 0x69) |
 | D7 | HC-SR04 TRIG |
 | D8 | HC-SR04 ECHO |
 | D9 | ESC signal |
@@ -37,8 +37,8 @@ Sensor points at the slider (or at the floor/base from the slider), clear line o
 | GND | GND |
 | SCL | A5 |
 | SDA | A4 |
-| SAO / SDO | GND (I2C address 0x68) |
-| CS | 3.3V (forces I2C mode) |
+| SAO / SDO | unconnected (code auto-detects 0x68/0x69) |
+| CS | unconnected (I2C is the default) |
 
 ## Power path
 
