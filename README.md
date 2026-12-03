@@ -47,6 +47,8 @@ No slider (translational) code exists in the advisor folder.
 ## Layout
 
 - `firmware/` Arduino / flight-controller code
+  - `radio_flight/` flight Uno (Derek's laptop): ESC + sensors, takes throttle over nRF24, sends telemetry back
+  - `radio_ground/` ground Uno (Adam's laptop): sends throttle, prints telemetry. Setup and safety: `docs/radio-link.md`
 - `tools/throttle_gui.py` ESC throttle window with live plot (`python tools/throttle_gui.py`, close the Arduino IDE Serial Monitor first)
 - `cad/` our modified parts (large binaries stay on Drive)
 - `data/` test logs
