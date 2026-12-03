@@ -7,7 +7,7 @@
 //              10-100 uF cap across nRF VCC/GND, stripe (-) to GND
 //   HC-SR04    VCC->5V GND->GND TRIG->D7 ECHO->D8
 //   BMI160     VIN->3.3V GND->GND SCL->A5 SDA->A4
-//   ESC        signal->D9 ground->GND red BEC->unconnected
+//   ESC        signal->D5 ground->GND red BEC->unconnected  (moved from D9)
 //
 // Library: RF24 by TMRh20 (Library Manager). Serial Monitor 115200, "Newline".
 // Derek's keys:  s = KILL (motor off, ignores Adam)   go = release kill
@@ -47,7 +47,7 @@ struct __attribute__((packed)) Telem {
 // --------------------------------------
 
 const int CE_PIN = 6, CSN_PIN = 10;
-const int TRIG_PIN = 7, ECHO_PIN = 8, ESC_PIN = 9;
+const int TRIG_PIN = 7, ECHO_PIN = 8, ESC_PIN = 5;   // ESC signal on D5
 const int MIN_US = 1000, MAX_US = 1600;
 const unsigned long FAILSAFE_MS = 500, SENSE_MS = 50;
 const int RAMP_UP_PER_TICK = 20;         // us per 50 ms = 400 us/s

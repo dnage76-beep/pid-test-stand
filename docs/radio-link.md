@@ -26,7 +26,7 @@ Both Unos wire the radio the same way, per `Arduino Uno Wiring Diagram.png` on D
 
 On **each** radio, solder or plug a 10-100 uF capacitor across VCC and GND, with the stripe (-) to GND and as close to the radio pins as you can. Without it the Uno's 3.3V pin sags when the radio transmits and packets drop. Use male-female jumpers, because the radio's 2x4 header shorts if you push it into a breadboard.
 
-The flight Uno also has the HC-SR04 (D7/D8), the BMI160 (A4/A5) and the ESC signal (D9). See `slider-wiring.md`. The ground Uno has only the radio.
+The flight Uno also has the HC-SR04 (D7/D8), the BMI160 (A4/A5) and the **ESC signal on D5** (not D9 as in the older test sketches). ESC signal ground goes to Uno GND; the ESC's red BEC wire stays unconnected while the Uno is on USB. See `slider-wiring.md` for the rest. The ground Uno has only the radio.
 
 ## Software (both laptops)
 
