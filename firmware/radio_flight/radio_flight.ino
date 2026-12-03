@@ -62,8 +62,10 @@ int outUs = MIN_US;                      // what ESC gets
 bool latched = true;                     // failsafe latch
 bool killed = false;                     // Derek's local kill
 bool linkUp = false;
-unsigned long lastCmdMs = 0, lastSenseMs = 0;
+unsigned long lastCmdMs = 0, lastSenseMs = 0, rateWindowMs = 0;
 uint8_t lastSeq = 0;
+int adamUs = -1;                         // last throttle value Adam's ground station sent
+uint16_t cmdCount = 0, cmdHz = 0;        // commands received per second
 Telem telem;
 
 // ---------- BMI160 (raw I2C) ----------
@@ -136,6 +138,14 @@ void handleRadio() {
     if (c.ver != PROTO_VER) continue;
     lastCmdMs = millis();
     lastSeq = c.seq;
+    cmdCount++;
+    if ((int)c.throttle_us != adamUs) {  // log every change Adam makes
+      adamUs = c.throttle_us;
+      Serial.print(F("# ADAM sent ")); Serial.print(adamUs);
+      if (killed) Serial.println(F("  (ignored: Derek kill is on)"));
+      else if (latched && adamUs > MIN_US) Serial.println(F("  (ignored: latched, Adam must send 1000 first)"));
+      else Serial.println();
+    }
     if (!linkUp) { linkUp = true; Serial.println(F("# LINK UP")); }
     if (c.throttle_us <= MIN_US) { remoteUs = MIN_US; if (latched) { latched = false; Serial.println(F("# Unlatched by ground stop.")); } }
     else if (!latched) remoteUs = constrain((int)c.throttle_us, MIN_US, MAX_US);
@@ -169,7 +179,7 @@ void setup() {
   Serial.println(radioOk ? F("# nRF24 OK") : F("# nRF24 NOT FOUND: check 3.3V, CE->D6, CSN->D10, SCK->D13, MOSI->D11, MISO->D12. Motor stays off."));
   Serial.println(imuOk ? F("# BMI160 OK") : F("# BMI160 NOT FOUND (height still works)"));
   Serial.println(F("# Keys: s = KILL, go = release"));
-  Serial.println(F("ms,throttle_us,height_cm,accZ_g,gyroX_dps,gyroY_dps,gyroZ_dps,link,latched,killed"));
+  Serial.println(F("ms,throttle_us,height_cm,accZ_g,gyroX_dps,gyroY_dps,gyroZ_dps,link,latched,killed,adam_us,cmd_hz"));
 }
 
 void loop() {
@@ -186,6 +196,8 @@ void loop() {
   int target = (killed || latched) ? MIN_US : remoteUs;
   if (target <= outUs) outUs = target;                     // down/stop: immediate
   esc.writeMicroseconds(outUs);
+
+  if (now - rateWindowMs >= 1000) { cmdHz = cmdCount; cmdCount = 0; rateWindowMs = now; }
 
   if (now - lastSenseMs >= SENSE_MS) {
     lastSenseMs = now;
@@ -210,6 +222,8 @@ void loop() {
     Serial.print(telem.gz10 / 10.0, 1); Serial.print(',');
     Serial.print(linkUp); Serial.print(',');
     Serial.print(latched); Serial.print(',');
-    Serial.println(killed);
+    Serial.print(killed); Serial.print(',');
+    Serial.print(adamUs); Serial.print(',');
+    Serial.println(cmdHz);
   }
 }

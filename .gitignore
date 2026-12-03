@@ -5,3 +5,4 @@ OldVersions/
 build/
 test/radio_sim/sim
 test/radio_sim/sim.exe
+data/*_flight.csv
