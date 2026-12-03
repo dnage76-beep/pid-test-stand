@@ -45,7 +45,7 @@ const uint8_t LOST_AFTER = 10;           // 10 misses x 50 ms = 500 ms
 RF24 radio(CE_PIN, CSN_PIN);
 bool radioOk = false, linkUp = false;
 int targetUs = MIN_US;
-uint8_t seq = 0, misses = 0, okWindow = 0, sentWindow = 0, quality = 0;
+uint8_t seq = 0, misses = 0, okWindow = 0, sentWindow = 0, quality = 100;
 unsigned long lastSendMs = 0;
 uint8_t printEvery = 0;
 
@@ -106,10 +106,10 @@ void loop() {
   Cmd c = { PROTO_VER, ++seq, (uint16_t)targetUs };
   bool ok = radio.write(&c, sizeof(c));
 
+  if (ok) okWindow++;
   if (++sentWindow >= 20) { quality = okWindow * 5; okWindow = 0; sentWindow = 0; }  // % over last 1 s
 
   if (ok) {
-    okWindow++;
     misses = 0;
     if (!linkUp) { linkUp = true; Serial.println(F("# LINK UP")); }
     Telem t;

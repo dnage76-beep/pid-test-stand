@@ -3,3 +3,5 @@
 OldVersions/
 .DS_Store
 build/
+test/radio_sim/sim
+test/radio_sim/sim.exe

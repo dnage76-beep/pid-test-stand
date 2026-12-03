@@ -66,6 +66,15 @@ Ground (Adam): `ms,throttle_us,height_cm,accZ_g,gyroX_dps,gyroY_dps,gyroZ_dps,la
 
 `ms` and the sensor values come from the flight Uno, so both logs line up.
 
+## Things that look like bugs but aren't
+
+- **Opening a Serial Monitor resets that Uno.** If you open the flight Uno's monitor while the fan is running, the motor stops and latches off. Adam's side resets to 1000 and asks him to retype. Open both monitors before you spin anything.
+- `link_pct` is averaged over one second. Typing a throttle right as the flight Uno reboots gets reset to 1000 with a "Flight is latched off" message. That's the safety latch working; retype it.
+
+## PC simulation (no hardware)
+
+`test/radio_sim/` runs both real sketches together on a PC over a fake radio (3-deep FIFOs, auto-ack, ACK payloads, packet loss, outages) and checks 46 behaviors: link-up, ramp, stop latency, failsafe timing, no auto-restart, Derek's kill, flight reboot, 30% packet loss, missing radio/IMU/echo, and that the ESC never leaves 1000-1600 us. Run it with `sh test/radio_sim/run.sh` (needs `g++`). Re-run it after any change to either sketch.
+
 ## Changing the protocol
 
 `PROTO_VER`, `RADIO_ADDR`, `RADIO_CH` and the `Cmd`/`Telem` structs are copied at the top of both sketches and **must match exactly**. If you change one, change both and bump `PROTO_VER`. A mismatched side ignores the packets, and the motor stays off.
@@ -74,7 +83,8 @@ If another group's nRF24 interferes on channel 108, change `RADIO_CH` (0-125) in
 
 ## Status
 
-- [x] Both sketches compile for the Uno (arduino:avr 1.8.8, RF24 1.6.2), no warnings
+- [x] Both sketches compile for the Uno and Nano (arduino:avr 1.8.8, RF24 1.6.2), no warnings
+- [x] PC simulation: 46/46 checks pass (2026-12-03)
 - [ ] LINK UP on hardware
 - [ ] Failsafe tested by unplugging the ground Uno
 - [ ] Fan spun from Adam's laptop

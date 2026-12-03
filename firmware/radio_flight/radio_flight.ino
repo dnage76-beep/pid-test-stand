@@ -64,7 +64,7 @@ bool killed = false;                     // Derek's local kill
 bool linkUp = false;
 unsigned long lastCmdMs = 0, lastSenseMs = 0;
 uint8_t lastSeq = 0;
-Telem tm;
+Telem telem;
 
 // ---------- BMI160 (raw I2C) ----------
 void bmiWrite(uint8_t reg, uint8_t val) {
@@ -87,7 +87,7 @@ void bmiReadAll(int16_t &gx10, int16_t &gy10, int16_t &gz10, int16_t &azMg) {
   if (Wire.requestFrom(BMI, (uint8_t)12) != 12) return;
   int16_t v[6];
   for (int i = 0; i < 6; i++) { uint8_t lo = Wire.read(), hi = Wire.read(); v[i] = (int16_t)(hi << 8 | lo); }
-  gx10 = (int16_t)(v[0] * 10L / 164); gy10 = (int16_t)(v[1] * 10L / 164); gz10 = (int16_t)(v[2] * 10L / 164);
+  gx10 = (int16_t)(v[0] * 100L / 164); gy10 = (int16_t)(v[1] * 100L / 164); gz10 = (int16_t)(v[2] * 100L / 164);   // 16.4 LSB per deg/s
   azMg = (int16_t)(v[5] * 1000L / 16384);
 }
 
@@ -101,12 +101,12 @@ int16_t readHeightMm() {
 
 void loadAck() {
   if (!radioOk) return;
-  tm.ver = PROTO_VER;
-  tm.cmdSeq = lastSeq;
-  tm.throttle_us = outUs;
-  tm.status = (imuOk ? 1 : 0) | (latched ? 2 : 0) | (killed ? 4 : 0);
+  telem.ver = PROTO_VER;
+  telem.cmdSeq = lastSeq;
+  telem.throttle_us = outUs;
+  telem.status = (imuOk ? 1 : 0) | (latched ? 2 : 0) | (killed ? 4 : 0);
   radio.flush_tx();                       // keep only the newest telemetry queued
-  radio.writeAckPayload(1, &tm, sizeof(tm));
+  radio.writeAckPayload(1, &telem, sizeof(telem));
 }
 
 void handleSerial() {
@@ -183,18 +183,22 @@ void loop() {
     if (target > outUs) outUs = min(target, outUs + RAMP_UP_PER_TICK);
     esc.writeMicroseconds(outUs);
 
-    tm.ms = now;
-    tm.height_mm = readHeightMm();
-    if (imuOk) bmiReadAll(tm.gx10, tm.gy10, tm.gz10, tm.accZ_mg);
+    telem.ms = now;
+    telem.height_mm = readHeightMm();
+    if (imuOk) {
+      int16_t gx = telem.gx10, gy = telem.gy10, gz = telem.gz10, az = telem.accZ_mg;
+      bmiReadAll(gx, gy, gz, az);
+      telem.gx10 = gx; telem.gy10 = gy; telem.gz10 = gz; telem.accZ_mg = az;
+    }
     loadAck();
 
     Serial.print(now); Serial.print(',');
     Serial.print(outUs); Serial.print(',');
-    Serial.print(tm.height_mm < 0 ? -1.0 : tm.height_mm / 10.0, 1); Serial.print(',');
-    Serial.print(tm.accZ_mg / 1000.0, 3); Serial.print(',');
-    Serial.print(tm.gx10 / 10.0, 1); Serial.print(',');
-    Serial.print(tm.gy10 / 10.0, 1); Serial.print(',');
-    Serial.print(tm.gz10 / 10.0, 1); Serial.print(',');
+    Serial.print(telem.height_mm < 0 ? -1.0 : telem.height_mm / 10.0, 1); Serial.print(',');
+    Serial.print(telem.accZ_mg / 1000.0, 3); Serial.print(',');
+    Serial.print(telem.gx10 / 10.0, 1); Serial.print(',');
+    Serial.print(telem.gy10 / 10.0, 1); Serial.print(',');
+    Serial.print(telem.gz10 / 10.0, 1); Serial.print(',');
     Serial.print(linkUp); Serial.print(',');
     Serial.print(latched); Serial.print(',');
     Serial.println(killed);
