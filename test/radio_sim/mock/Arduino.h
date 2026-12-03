@@ -45,6 +45,7 @@ class MockSerial {
   void begin(long) {}
   void setTimeout(long) {}
   int available() { return (int)in.size(); }
+  int read() { if (in.empty()) return -1; char c = in[0]; in.erase(0, 1); return (unsigned char)c; }
   String readStringUntil(char t) {
     size_t p = in.find(t);
     std::string r = in.substr(0, p);

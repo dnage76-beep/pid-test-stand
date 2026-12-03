@@ -109,11 +109,20 @@ void loadAck() {
   radio.writeAckPayload(1, &telem, sizeof(telem));
 }
 
-void handleSerial() {
-  if (!Serial.available()) return;
-  String in = Serial.readStringUntil('\n'); in.trim();
-  if (in == "s" || in == "S") { killed = true; Serial.println(F("# KILL: motor off, Adam ignored. Type go to release.")); }
-  else if (in == "go") { killed = false; latched = true; Serial.println(F("# Kill released. Adam must send 1000 (stop) before throttle works.")); }
+void handleLine(const char *in);
+void handleSerial() {                    // collect typed characters until Enter (CR or LF)
+  static char buf[16];
+  static uint8_t n = 0;
+  while (Serial.available()) {
+    char ch = Serial.read();
+    if (ch == '\r' || ch == '\n') { if (n) { buf[n] = 0; handleLine(buf); n = 0; } }
+    else if (ch != ' ' && n < sizeof(buf) - 1) buf[n++] = ch;
+  }
+}
+
+void handleLine(const char *in) {
+  if (!strcmp(in, "s") || !strcmp(in, "S")) { killed = true; Serial.println(F("# KILL: motor off, Adam ignored. Type go to release.")); }
+  else if (!strcmp(in, "go")) { killed = false; latched = true; Serial.println(F("# Kill released. Adam must send 1000 (stop) before throttle works.")); }
 }
 
 void handleRadio() {

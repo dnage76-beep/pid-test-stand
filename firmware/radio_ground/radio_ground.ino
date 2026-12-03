@@ -1,3 +1,8 @@
+// ==================== FOR ADAM: this is the sketch for your Arduino ====================
+// Easiest install: double-click FOR-ADAM/install-windows.bat (or install-mac.command).
+// It installs everything, uploads this sketch and opens the monitor.
+// ========================================================================================
+//
 // GROUND side (Adam's laptop -> USB -> Uno with only an nRF24L01+ on it).
 // Sends throttle commands to the flight Uno 20 times a second and prints the
 // telemetry that comes back in each radio ACK.
@@ -49,12 +54,22 @@ uint8_t seq = 0, misses = 0, okWindow = 0, sentWindow = 0, quality = 100;
 unsigned long lastSendMs = 0;
 uint8_t printEvery = 0;
 
+// Collects typed characters until Enter (CR or LF), so it works the same in the
+// Arduino IDE Serial Monitor and in the terminal monitor the installer opens.
+void handleLine(const char *in);
 void handleSerial() {
-  if (!Serial.available()) return;
-  String in = Serial.readStringUntil('\n'); in.trim();
-  if (!in.length()) return;
-  if (in == "s" || in == "S" || in == "0") { targetUs = MIN_US; Serial.println(F("# STOP sent")); return; }
-  long v = in.toInt();
+  static char buf[16];
+  static uint8_t n = 0;
+  while (Serial.available()) {
+    char ch = Serial.read();
+    if (ch == '\r' || ch == '\n') { if (n) { buf[n] = 0; handleLine(buf); n = 0; } }
+    else if (ch != ' ' && n < sizeof(buf) - 1) buf[n++] = ch;
+  }
+}
+
+void handleLine(const char *in) {
+  if (!strcmp(in, "s") || !strcmp(in, "S") || !strcmp(in, "0")) { targetUs = MIN_US; Serial.println(F("# STOP sent")); return; }
+  long v = atol(in);
   if (v < MIN_US || v > MAX_US) { Serial.println(F("# Type 1000-1600, or s to stop")); return; }
   if (!linkUp) { Serial.println(F("# No link: throttle not changed")); return; }
   targetUs = v;
@@ -89,7 +104,7 @@ void setup() {
     radio.openWritingPipe(RADIO_ADDR);
     radio.stopListening();
   }
-  Serial.println(F("# GROUND radio_ground v1"));
+  Serial.println(F("# FOR ADAM: ground station (radio_ground v1)"));
   Serial.println(radioOk ? F("# nRF24 OK, waiting for flight Uno...") : F("# nRF24 NOT FOUND: check 3.3V, CE->D6, CSN->D10, SCK->D13, MOSI->D11, MISO->D12"));
   Serial.println(F("# Type 1000-1600 = throttle, s = STOP"));
   Serial.println(F("ms,throttle_us,height_cm,accZ_g,gyroX_dps,gyroY_dps,gyroZ_dps,latched,killed,link_pct"));

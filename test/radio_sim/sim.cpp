@@ -202,6 +202,20 @@ int main() {
   L = lastLine(ground::Serial.out);
   check(L.size() && colf(L, 2) == -1.0, "no ultrasonic echo reported as -1");
 
+  // 14. Terminal-style input: Enter sends CR only, characters arrive one at a time
+  g_echoUs = 1000;
+  int beforeTyping = ground::targetUs;
+  ground::Serial.in += "1"; run(150); ground::Serial.in += "2"; run(150);
+  ground::Serial.in += "5"; run(150); ground::Serial.in += "0"; run(150);
+  check(ground::targetUs == beforeTyping, "half-typed number is not acted on before Enter");
+  ground::Serial.in += "\r"; run(1000);
+  check(escUs() == 1250, "slow typing + CR-only Enter sets 1250");
+  ground::Serial.in += "s\r\n"; run(60);
+  check(escUs() == 1000, "CRLF stop works");
+  flight::Serial.in += "s\r"; run(5);
+  check(flight::killed, "Derek's kill works with CR-only Enter");
+  flight::Serial.in += "go\r"; run(100);
+
   check(!escEverAbove1600, "ESC pulse always within 1000-1600 us over the whole run");
   check(g_escMax <= 1600, "ESC max ever sent <= 1600");
 
